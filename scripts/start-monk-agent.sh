@@ -125,7 +125,11 @@ emit_signin_nudge() {
     attempt=$((attempt + 1))
     [ "$attempt" -lt 3 ] && sleep 1
   done
-  case "$body" in
+  # Normalize JSON whitespace before matching so any legal formatting of
+  # a truthy signedIn (e.g. `{ "signedIn": true }`) is accepted, not just
+  # the byte-for-byte compact form.
+  compact_body="$(printf '%s' "$body" | tr -d ' \t\n\r')"
+  case "$compact_body" in
     *'"signedIn":true'*) return 0 ;;
   esac
   # Empty body = read error / 500 / timeout, NOT a confirmed signed-out state —
